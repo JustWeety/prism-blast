@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#090d1a" />
+    <title>Prism Blast</title>
+    <!-- YouTube Playables SDK MUST load before any game code -->
+    <script src="https://www.youtube.com/game_api/v1"></script>
+    <script type="module" crossorigin src="./assets/index-DtkEHHbW.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B-BCTCFh.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Prism Blast game board"></canvas>
+
+      <!-- Lightweight HUD overlay -->
+      <header id="hud-top" class="hud-top">
+        <div class="hud-group">
+          <div class="hud-pill hud-best" title="Best Score">
+            <svg class="hud-icon crown-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 18L2 7l5.5 4.5L12 4l4.5 7.5L22 7l-1 11H3zm0 2h18v2H3v-2z" />
+            </svg>
+            <span id="best-value" class="hud-num">0</span>
+          </div>
+          <div id="combo-pill" class="hud-pill hud-combo hidden" aria-live="polite">
+            <span id="combo-text" class="combo-label">x2</span>
+            <div class="combo-bar">
+              <div id="combo-fill" class="combo-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="score-center">
+          <div class="brand-tag">PRISM BLAST</div>
+          <div id="score-value" class="score-main">0</div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <button
+            id="btn-music"
+            class="icon-btn"
+            type="button"
+            aria-label="Toggle music"
+            title="Toggle music"
+          >
+            <svg id="icon-music-on" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
+            </svg>
+            <svg id="icon-music-off" class="hidden" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4.27 3L3 4.27l9 9v.28A4 4 0 1 0 14 17v-1.73L19.73 21 21 19.73 4.27 3zM14 7h4V3h-6v5.18l2 2V7z" />
+            </svg>
+          </button>
+          <button
+            id="btn-mute"
+            class="icon-btn"
+            type="button"
+            aria-label="Toggle sound"
+            title="Toggle sound"
+          >
+            <svg id="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+            </svg>
+            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Bottom Power-up Bar -->
+      <footer id="hud-bottom" class="hud-bottom">
+        <button
+          id="btn-tutorial"
+          class="power-btn power-icon-only"
+          type="button"
+          aria-label="Play 2-move tutorial"
+          title="Play 2-move tutorial"
+        >
+          ?
+        </button>
+
+        <button id="btn-bomb" class="power-btn" type="button" aria-label="Bomb — Clear entire arena" title="Bomb — Clear entire arena">
+          <svg class="power-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11.25 6.07A7.5 7.5 0 1 0 17.93 12.75l2.12-2.12-1.41-1.41-1.15 1.15a7.52 7.52 0 0 0-3.24-3.24l1.15-1.15-1.41-1.41-2.12 2.12-.62-.62zM18 3l.8 2.2L21 6l-2.2.8L18 9l-.8-2.2L15 6l2.2-.8L18 3z" />
+          </svg>
+          <span class="power-label">BOMB</span>
+          <span id="bomb-badge" class="power-badge">1</span>
+        </button>
+
+        <button id="btn-shuffle" class="power-btn" type="button" aria-label="Shuffle tray power-up">
+          <svg class="power-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z" />
+          </svg>
+          <span class="power-label">SHUFFLE</span>
+          <span id="shuffle-badge" class="power-badge ad">AD</span>
+        </button>
+      </footer>
+
+      <!-- Game Over Modal -->
+      <div id="modal-gameover" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="go-title">
+        <div class="modal-card">
+          <div class="modal-glow"></div>
+          <h2 id="go-title" class="modal-title">NO MOVES LEFT</h2>
+          <div id="go-newbest" class="new-best-banner hidden">NEW BEST SCORE!</div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">SCORE</div>
+              <div id="go-score" class="stat-value">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">BEST</div>
+              <div id="go-best" class="stat-value gold">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">LINES</div>
+              <div id="go-lines" class="stat-value cyan">0</div>
+            </div>
+          </div>
+
+          <button id="btn-revive" class="cta-btn cta-revive" type="button">
+            <span class="ad-chip">AD</span>
+            <span>REVIVE &amp; BLAST</span>
+          </button>
+          <button id="btn-restart" class="cta-btn cta-primary" type="button">
+            PLAY AGAIN
+          </button>
+        </div>
+      </div>
+
+      <!-- Always-Visible Docked Rank Ladder -->
+      <aside id="panel-ranks-dock" class="dock-panel dock-left" aria-label="Rank Ladder">
+        <div class="dock-header">
+          <span class="dock-title">RANKS</span>
+          <span id="lb-rank-best" class="dock-best">0</span>
+        </div>
+
+        <div class="rank-summary">
+          <div class="rank-summary-top">
+            <div class="rank-summary-left">
+              <span id="lb-rank-dot" class="rank-dot"></span>
+              <span id="lb-rank-name" class="rank-summary-name">Bronze Shard</span>
+            </div>
+            <div id="lb-rank-pips" class="rank-pips" aria-hidden="true"></div>
+            <span id="lb-rank-next-inline" class="rank-next-inline">300 pts</span>
+          </div>
+          <div class="rank-progress-track">
+            <div id="lb-rank-fill" class="rank-progress-fill"></div>
+          </div>
+          <div id="lb-rank-next" class="rank-summary-next">300 pts to Silver Facet</div>
+        </div>
+
+        <div id="panel-ranks" class="lb-list dock-ranks-list"></div>
+      </aside>
+
+      <!-- Always-Visible Docked Top 10 Leaderboard -->
+      <aside id="panel-top10-dock" class="dock-panel dock-right" aria-label="Top 10 Leaderboard">
+        <div class="dock-header">
+          <span class="dock-title">TOP 10</span>
+          <span id="lb-sync-tag" class="dock-sync-tag">LOCAL</span>
+        </div>
+        <div id="panel-top10" class="lb-list dock-top10-list"></div>
+      </aside>
+
+      <!-- Contextual Non-Blocking Tip Pill -->
+      <div id="game-tip" class="game-tip hidden" role="status" aria-live="polite">
+        <span id="game-tip-text"></span>
+        <button id="btn-skip-tutorial" class="tip-skip-btn hidden" type="button">Skip</button>
+      </div>
+
+      <!-- Non-Blocking Rank-Up Celebration Toast -->
+      <div id="rankup-toast" class="rankup-toast hidden" role="status" aria-live="polite">
+        <span id="rankup-gem" class="rankup-gem" aria-hidden="true"></span>
+        <div class="rankup-copy">
+          <div class="rankup-eyebrow">RANK UP!</div>
+          <div id="rankup-name" class="rankup-name">SILVER FACET</div>
+          <div id="rankup-sub" class="rankup-sub">300+ Milestone Reached</div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="modal-pause" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <div class="modal-card modal-compact">
+          <h2 id="pause-title" class="modal-title">PAUSED</h2>
+          <p class="modal-subtitle">Your progress is safely saved.</p>
+        </div>
+      </div>
+
+      <!-- Local Dev Simulated Rewarded Ad Modal -->
+      <div id="modal-sim-ad" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ad-title">
+        <div class="modal-card modal-compact">
+          <div class="ad-sim-tag">REWARDED AD PREVIEW</div>
+          <h2 id="ad-title" class="modal-title">Loading Reward...</h2>
+          <div class="ad-progress-track">
+            <div id="ad-progress-fill" class="ad-progress-fill"></div>
+          </div>
+          <p id="ad-countdown" class="modal-subtitle">Simulated YouTube Ad (local mode)</p>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>
